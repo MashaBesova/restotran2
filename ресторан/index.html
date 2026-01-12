@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gusto Italiano - Ресторан итальянской кухни</title>
+    <meta name="description" content="Закажите вкуснейшие блюда итальянской кухни с доставкой">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="https://cdn-icons-png.flaticon.com/512/2718/2718774.png">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Дополнительные стили для изображений */
+        .menu-card-img {
+            position: relative;
+            overflow: hidden;
+            height: 200px;
+            width: 100%;
+        }
+        
+        .menu-card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .menu-card:hover .menu-card-img img {
+            transform: scale(1.05);
+        }
+        
+        /* Стили для иконок в корзине как fallback */
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .cart-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .cart-item-img i {
+            font-size: 1.5rem;
+            color: #666;
+        }
+        
+        /* Стили для hero изображения */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1513104890138-7c749659a591?w=1600&h=900&fit=crop&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Ленивая загрузка изображений */
+        .lazy-img {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-img.loaded {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="container">
+                <a href="#" class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Gusto Italiano</span>
+                </a>
+                
+                <ul class="nav-menu">
+                    <li><a href="#menu">Меню</a></li>
+                    <li><a href="#about">О нас</a></li>
+                    <li><a href="#delivery">Доставка</a></li>
+                    <li><a href="#contacts">Контакты</a></li>
+                </ul>
+                
+                <div class="nav-controls">
+                    <button class="cart-btn" id="cartToggle">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="hero">
+            <div class="container">
+                <h1>Итальянская кухня с доставкой</h1>
+                <p>Насладитесь аутентичными блюдами прямо у вас дома</p>
+                <a href="#menu" class="btn btn-primary">Посмотреть меню</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основное содержимое -->
+    <main class="main-content">
+        <section class="menu-section" id="menu">
+            <div class="container">
+                <h2 class="section-title">Наше меню</h2>
+                
+                <!-- Поиск по меню -->
+                <div class="menu-search-container">
+                    <div class="search-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" 
+                               id="menuSearch" 
+                               placeholder="Поиск блюд..."
+                               aria-label="Поиск по меню">
+                        <button type="button" id="clearSearch" aria-label="Очистить поиск">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Фильтры категорий -->
+                <div class="category-filters">
+                    <button class="filter-btn active" data-category="all">Все блюда</button>
+                    <button class="filter-btn" data-category="pizza">Пицца</button>
+                    <button class="filter-btn" data-category="pasta">Паста</button>
+                    <button class="filter-btn" data-category="salad">Салаты</button>
+                    <button class="filter-btn" data-category="dessert">Десерты</button>
+                    <button class="filter-btn" data-category="drink">Напитки</button>
+                </div>
+                
+                <!-- Контейнер для карточек меню -->
+                <div class="menu-grid" id="menuContainer">
+                    <!-- Карточки блюд будут сгенерированы через JavaScript -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- О нас -->
+        <section class="about-section" id="about">
+            <div class="container">
+                <h2 class="section-title">Наша философия</h2>
+                <div class="about-content">
+                    <div class="about-image">
+                        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&h=400&fit=crop" 
+                             alt="Наш шеф-повар" 
+                             class="lazy-img"
+                             loading="lazy">
+                    </div>
+                    <div class="about-text">
+                        <p>Мы готовим блюда только из свежих продуктов, следуя традиционным итальянским рецептам, которые передаются из поколения в поколение.</p>
+                        <p>Наш шеф-повар, выходец из Сицилии, лично контролирует качество каждого блюда, которое покидает нашу кухню.</p>
+                        <p>Мы используем только натуральные ингредиенты, без консервантов и искусственных добавок.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Доставка -->
+        <section class="delivery-section" id="delivery">
+            <div class="container">
+                <h2 class="section-title">Доставка</h2>
+                <div class="delivery-info">
+                    <div class="delivery-item">
+                        <i class="fas fa-shipping-fast"></i>
+                        <h3>Быстрая доставка</h3>
+                        <p>Доставляем за 30-60 минут в пределах города</p>
+                    </div>
+                    <div class="delivery-item">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3>Бесплатная доставка</h3>
+                        <p>При заказе от 1000 рублей</p>
+                    </div>
+                    <div class="delivery-item">
+                        <i class="fas fa-clock"></i>
+                        <h3>Работаем без выходных</h3>
+                        <p>С 10:00 до 23:00 ежедневно</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Контакты -->
+        <section class="contacts-section" id="contacts">
+            <div class="container">
+                <h2 class="section-title">Контакты</h2>
+                <div class="contacts-content">
+                    <div class="contact-info">
+                        <h3><i class="fas fa-map-marker-alt"></i> Адрес</h3>
+                        <p>ул. Итальянская, 15, Москва</p>
+                        
+                        <h3><i class="fas fa-phone"></i> Телефон</h3>
+                        <p>+7 (495) 123-45-67</p>
+                        
+                        <h3><i class="fas fa-envelope"></i> Email</h3>
+                        <p>info@gusto-italiano.ru</p>
+                        
+                        <h3><i class="fas fa-clock"></i> Часы работы</h3>
+                        <p>Пн-Вс: 10:00 - 23:00</p>
+                    </div>
+                    <div class="map-placeholder">
+                        <div class="map-image">
+                            <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?w=600&h=400&fit=crop" 
+                                 alt="Карта местоположения" 
+                                 class="lazy-img"
+                                 loading="lazy">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Панель корзины -->
+    <aside class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3>Ваш заказ</h3>
+            <button class="close-cart" id="closeCart">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <!-- Элементы корзины будут сгенерированы через JavaScript -->
+            <div class="empty-cart-message" id="emptyCart">
+                <i class="fas fa-shopping-cart"></i>
+                <p>Ваша корзина пуста</p>
+                <p class="empty-cart-hint">Добавьте что-нибудь из меню</p>
+            </div>
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Товары:</span>
+                    <span class="items-price" id="itemsPrice">0 ₽</span>
+                </div>
+                <div class="summary-row">
+                    <span>Доставка:</span>
+                    <span class="delivery-price" id="deliveryPrice">0 ₽</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Итого:</span>
+                    <span class="total-price" id="totalPrice">0 ₽</span>
+                </div>
+                <div class="summary-row time">
+                    <span>Время приготовления:</span>
+                    <span class="cooking-time" id="cookingTime">0 мин</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>
+                Оформить заказ
+            </button>
+        </div>
+    </aside>
+    
+    <!-- Оверлей для корзины -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>Gusto Italiano</span>
+                </div>
+                <div class="footer-social">
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+                    <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+                <p>&copy; 2023 Gusto Italiano. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript с данными меню -->
+    <script>
+        // Данные меню с реальными изображениями
+        const menuItems = [
+            {
+                id: 1,
+                name: "Маргарита",
+                category: "pizza",
+                description: "Классическая итальянская пицца с томатным соусом, моцареллой и базиликом",
+                price: 550,
+                cookingTime: 15,
+                image: "/images/margherita.jpg",
+                popular: true
+            },
+            {
+                id: 2,
+                name: "Пепперони",
+                category: "pizza",
+                description: "Пицца с острыми колбасками пепперони и сыром моцарелла",
+                price: 650,
+                cookingTime: 18,
+                image: "/images/pepperoni.jpg",
+                popular: true
+            },
+            {
+                id: 3,
+                name: "Четыре сыра",
+                category: "pizza",
+                description: "Пицца с моцареллой, горгонзолой, пармезаном и фонтиной",
+                price: 680,
+                cookingTime: 20,
+                image: "/images/four-cheese.jpg",
+                popular: false
+            },
+            {
+                id: 4,
+                name: "Карбонара",
+                category: "pasta",
+                description: "Паста с беконом, сыром пармезан, яйцом и черным перцем",
+                price: 480,
+                cookingTime: 12,
+                image: "/images/carbonara.jpg",
+                popular: true
+            },
+            {
+                id: 5,
+                name: "Болоньезе",
+                category: "pasta",
+                description: "Спагетти с мясным соусом из говядины, томатов и ароматных трав",
+                price: 520,
+                cookingTime: 15,
+                image: "/images/bolognese.jpg",
+                popular: false
+            },
+            {
+                id: 6,
+                name: "Лазанья",
+                category: "pasta",
+                description: "Слои пасты с мясным соусом, бешамель и сыром",
+                price: 580,
+                cookingTime: 25,
+                image: "/images/lasagna.jpg",
+                popular: true
+            },
+            {
+                id: 7,
+                name: "Цезарь с курицей",
+                category: "salad",
+                description: "Салат с куриной грудкой, листьями салата, сухариками и соусом цезарь",
+                price: 420,
+                cookingTime: 10,
+                image: "/images/caesar.jpg",
+                popular: true
+            },
+            {
+                id: 8,
+                name: "Греческий салат",
+                category: "salad",
+                description: "Свежие овощи с оливками, сыром фета и оливковым маслом",
+                price: 380,
+                cookingTime: 8,
+                image: "/images/greek-salad.jpg",
+                popular: false
+            },
+            {
+                id: 9,
+                name: "Тирамису",
+                category: "dessert",
+                description: "Итальянский десерт из печенья савоярди, маскарпоне и кофе",
+                price: 350,
+                cookingTime: 5,
+                image: "/images/tiramisu.jpg",
+                popular: true
+            },
+            {
+                id: 10,
+                name: "Панна котта",
+                category: "dessert",
+                description: "Нежный итальянский десерт с ванилью и ягодным соусом",
+                price: 320,
+                cookingTime: 5,
+                image: "/images/panna-cotta.jpg",
+                popular: false
+            },
+            {
+                id: 11,
+                name: "Апероль шприц",
+                category: "drink",
+                description: "Освежающий коктейль с аперолем, просекко и содовой",
+                price: 450,
+                cookingTime: 5,
+                image: "/images/aperol.jpg",
+                popular: false
+            },
+            {
+                id: 12,
+                name: "Лимонада",
+                category: "drink",
+                description: "Домашний лимонад с мятой и лаймом",
+                price: 280,
+                cookingTime: 3,
+                image: "/images/lemonade.jpg",
+                popular: true
+            }
+        ];
+    </script>
+    
+    <script src="js/menu.js"></script>
+    <script src="js/menu-items.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/order.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
